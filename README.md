@@ -21,6 +21,12 @@ npm run test:e2e
 npm run build
 ```
 
+## A repair can help without fixing the whole contact
+
+The [contact review build](https://github.com/rvsin8/motionforge/tree/e087472150d02a3682d5c0cb0059772db64c9386) lets you select an approved contact and jump straight to its comparison. On the built-in synthetic left-foot contact, slide inside the contact fell from 4.00 to below 0.01 cm/s. Positional drift across the full one-second window fell from 11.74 to 4.55 mm RMS, but the full-window slide rate stayed essentially the same once the transition ramps were counted. The unreachable stress case is refused and left unchanged.
+
+These are measurements from the synthetic fixture, not motion capture or a browser performance result. The comparison is in the review branch, not the default build.
+
 ## Scope
 
 - Target: humanoid rigs that fit the supported joint map and a calibrated flat floor.
