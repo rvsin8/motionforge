@@ -1,0 +1,12 @@
+.contact-comparison-picker { display: grid; gap: .35rem; margin-top: .65rem; }
+.contact-comparison-picker span { font-size: .875rem; }
+.contact-comparison-picker select {
+  width: 100%; min-height: 44px; padding-inline: .5rem;
+  font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 4px;
+}
+.contact-comparison .contact-comparison-seek { text-decoration: underline; text-underline-offset: 3px; }
+.contact-comparison table { table-layout: fixed; white-space: normal; font-variant-numeric: tabular-nums; }
+.contact-comparison th:first-child { width: 52%; }
+.contact-comparison td,.contact-comparison th:not(:first-child) { text-align: right; }
+.contact-comparison th small { display: block; }
+.contact-comparison .contact-comparison-status { font-weight: 600; }
