@@ -1,0 +1,42 @@
+{
+  "name": "motionforge",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/prepare-starter.mjs && node scripts/build-pose-worker.mjs && vite --host 0.0.0.0",
+    "build": "tsc -b && node scripts/prepare-starter.mjs && node scripts/build-pose-worker.mjs && node --max-old-space-size=256 scripts/build-client.mjs",
+    "test": "vitest run",
+    "test:e2e": "vitest run tests/motion.test.ts -t MF06",
+    "test:browser": "playwright test",
+    "test:vision": "MF_VISION_TEST=1 playwright test --grep reference",
+    "test:watch": "vitest",
+    "assets:setup": "node scripts/prepare-pose.mjs",
+    "typecheck": "tsc -b",
+    "preview": "vite preview",
+    "screenshots": "node scripts/screenshots.mjs",
+    "lint": "tsc --noEmit --noUnusedLocals --noUnusedParameters"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "0.10.22-rc.20250304",
+    "fflate": "0.8.3",
+    "gltf-validator": "2.0.0-dev.3.10",
+    "lucide-react": "0.468.0",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
+    "@playwright/test": "1.56.1",
+    "@types/node": "22.10.2",
+    "@types/react": "19.0.2",
+    "@types/react-dom": "19.0.2",
+    "@types/three": "0.180.0",
+    "@vitejs/plugin-react": "4.5.2",
+    "typescript": "5.8.3",
+    "vite": "6.3.5",
+    "vitest": "3.2.4",
+    "web-vitals": "6.2.3"
+  }
+}

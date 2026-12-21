@@ -1,0 +1,110 @@
+{
+  "source": "6A7E70B8-9F39-41BC-9EFD-BCF5C620EAA1.jpeg",
+  "colors": {
+    "coral": {
+      "hex": "#F78C86",
+      "pixel": [
+        9,
+        12
+      ]
+    },
+    "red": {
+      "hex": "#944248",
+      "pixel": [
+        418,
+        107
+      ]
+    },
+    "orange": {
+      "hex": "#C85B32",
+      "pixel": [
+        394,
+        561
+      ]
+    },
+    "gold": {
+      "hex": "#EEAD47",
+      "pixel": [
+        371,
+        471
+      ]
+    },
+    "green": {
+      "hex": "#91B450",
+      "pixel": [
+        674,
+        950
+      ]
+    },
+    "teal": {
+      "hex": "#4E7477",
+      "pixel": [
+        315,
+        557
+      ]
+    },
+    "blue": {
+      "hex": "#3C566D",
+      "pixel": [
+        706,
+        628
+      ]
+    },
+    "lavender": {
+      "hex": "#BB86BC",
+      "pixel": [
+        689,
+        958
+      ]
+    },
+    "cream": {
+      "hex": "#EEE2CA",
+      "pixel": [
+        92,
+        188
+      ]
+    },
+    "ink": {
+      "hex": "#313830",
+      "pixel": [
+        456,
+        410
+      ]
+    },
+    "brown": {
+      "hex": "#7E6048",
+      "pixel": [
+        456,
+        279
+      ]
+    },
+    "mint": {
+      "hex": "#A2C2AA",
+      "pixel": [
+        652,
+        277
+      ]
+    },
+    "plum": {
+      "hex": "#A84D70",
+      "pixel": [
+        648,
+        514
+      ]
+    },
+    "sand": {
+      "hex": "#E1D088",
+      "pixel": [
+        150,
+        564
+      ]
+    },
+    "paper": {
+      "hex": "#F8F2E4",
+      "pixel": [
+        83,
+        187
+      ]
+    }
+  }
+}

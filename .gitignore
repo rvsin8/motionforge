@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.sites-runtime/
+.preview-logs/
+coverage/
+*.tgz
+*.tar.gz
+test-results/
+playwright-report/
+*.tsbuildinfo
+
+.openai/
+public/pose/
+public/pose-worker.js
+*.motionforge.zip
+.env*

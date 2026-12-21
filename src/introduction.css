@@ -1,0 +1,6 @@
+/* The supplied 8:5 artwork is used intact, never recreated or stretched. */
+.contact-introduction{display:grid;grid-template-columns:minmax(12rem,16rem) minmax(0,36rem);align-items:center;gap:24px;margin:0 0 24px;padding:0 0 20px;border-bottom:1px solid color-mix(in srgb,var(--image-ink) 20%,var(--image-paper));background:var(--image-paper);color:var(--image-ink)}
+.contact-introduction>img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:contain}
+.contact-introduction p{font-size:1rem;line-height:1.55;margin:0}
+.contact-introduction .illustration-note{color:var(--image-blue);margin-top:12px;font-size:.875rem}
+@container workspace (max-width:35rem){.contact-introduction{grid-template-columns:1fr;gap:12px;padding-bottom:20px}.contact-introduction>img{width:min(100%,20rem);justify-self:center}.contact-introduction .illustration-note{margin-top:8px}}

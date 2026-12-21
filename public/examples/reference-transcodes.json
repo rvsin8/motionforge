@@ -1,0 +1,28 @@
+{
+  "format": "VP9 WebM",
+  "durationS": 6,
+  "license": "Same as the credited MP4 source; see ATTRIBUTIONS.md",
+  "files": [
+    {
+      "file": "examples/reference.webm",
+      "source": "examples/reference.mp4",
+      "sha256": "ef03d0367fd9951e5b7cc619a6371f4c01df46e7bce4864c8dd24aeadf1cdd4a",
+      "bytes": 537678,
+      "sourceSha256": "f66270c5a248d433dd5f0bb497668cb600474edc8413cd6879e7c3e4fff37ea1"
+    },
+    {
+      "file": "examples/reference-side.webm",
+      "source": "examples/reference-side.mp4",
+      "sha256": "3ab56efcfb07c36c78d7341baa7d53b4a40a795781114a976fc891d9af0cb59e",
+      "bytes": 521179,
+      "sourceSha256": "27deae140b61b7112150b7d980dc9d9357c113f67a6258fa655de5c520030501"
+    },
+    {
+      "file": "examples/reference-occluded.webm",
+      "source": "examples/reference-occluded.mp4",
+      "sha256": "fcd0ed817de37c27caa12ae1dc728b6e3f6cebb61a2708da2f3b7b7c492c0a5f",
+      "bytes": 468459,
+      "sourceSha256": "8930c6f003b7f12d6a6c1d8c36c3156b2a0e7f4121f59bd7634716856446ff14"
+    }
+  ]
+}

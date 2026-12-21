@@ -1,0 +1,41 @@
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/fonts/type-study/barlow-0.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(/fonts/type-study/barlow-1.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(/fonts/type-study/barlow-2.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(/fonts/type-study/barlowcondensed-0.woff2) format('woff2');
+}
+
+:root{font-size:100%;--type-text:Barlow,"Segoe UI",Arial,sans-serif;--type-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--type-body:1rem;--type-label:.875rem;--type-data:.9375rem;--type-section:1.125rem;--type-title:clamp(2rem,2.6vw,2.625rem);font-family:var(--type-text);font-synthesis:none}
+body,button,input,select,textarea{font-family:var(--type-text)}
+body{font-size:var(--type-body);line-height:1.55}
+button,input,select,textarea{font-size:var(--type-label)}
+.workspace-heading{flex-wrap:wrap}.workspace-heading h1{font-family:var(--type-display);font-size:var(--type-title);font-weight:600;line-height:1.1;letter-spacing:-.01em}
+.wordmark{font-size:1.375rem;font-weight:600;letter-spacing:-.02em}.section-head h3,.subsection h4,.findings-header>h3,.metric-table-heading>h3{font-size:var(--type-section);font-weight:600;line-height:1.3}
+.primary-button,.secondary-button,.export-top-button{font-size:var(--type-label);height:auto;min-height:44px;line-height:1.4;padding:.625rem 1.125rem}
+.project-menu,.project-menu button,.sidebar-tabs>button:not(.mobile-close),.upload-zone>strong,.demo-link,.select-field,.select-field select,.rig-row>span,.rig-row select,.number-field,.number-field input,.number-field small,.field-help,.sole-details summary,.calibrate-button,.asset-summary,.asset-summary>strong,.asset-summary>span:not(.status-dot):not(.summary-spacer),.viewer-toolbar .segment-control>button,.stage-label,.camera-presets button,.time-display>span,.speed-select,.timeline-heading .tab-line>button,.contact-actions .text-button,.contact-actions .small-button,.track-label,.time-ruler,.contact-block,.contact-legend,.reduction-label,.reduction-context,.reduction-mini>span,.reduction-mini strong,.reduction-mini>small,.metric-table-heading>span,.metric-table thead th,.metric-table tbody th,.metric-table tbody th>small,.boundary-note,.check-row,.check-row strong,.finding-card strong,.finding-card small,.post-repair summary,.post-repair button,.sample-table summary,.sample-table table,.sample-table button,.sample-table p,.panel-description,.sample-video-button,.export-checks>span,.export-option>button,.history-item>div>span{font-size:var(--type-label);line-height:1.5}
+.reference-note,.sample-attribution{font-size:var(--type-label)!important}.viewer-error,.modal p,.modal-intro p,.toast{font-size:1rem;line-height:1.55}.metric-table td,.time-display>strong{font-family:var(--type-text);font-size:var(--type-data);font-variant-numeric:tabular-nums}.reduction-value{font-family:var(--type-display);font-size:3.25rem;font-weight:600;letter-spacing:-.02em}
+.rig-row{flex-wrap:wrap}.rig-row select{min-width:0;max-width:100%;height:auto;min-height:36px}.number-field>div{height:auto;min-height:40px}.asset-summary>strong{overflow-wrap:anywhere;max-width:100%}.viewer-toolbar{height:auto;min-height:58px;flex-wrap:wrap;padding-block:10px}.viewer-tools{flex-wrap:wrap}.transport{height:auto;min-height:62px;flex-wrap:wrap;padding-block:10px}.contact-row{min-height:40px}.contact-block{height:30px}.contact-track{height:34px}.contact-actions{flex-wrap:wrap}.metric-table{width:100%;table-layout:fixed}.metric-table th,.metric-table td{overflow-wrap:anywhere}.metric-table tbody th{width:48%}.evidence-body{min-width:0}.modal{max-width:calc(100vw - 24px)}.export-option{flex-wrap:wrap}.project-menu summary{min-height:44px}.project-menu button{min-height:44px}.mobile-history-action{display:none}
+@media(max-width:760px){.heading-actions{flex-wrap:wrap}.heading-actions .mobile-setup-button,.heading-actions .primary-button{font-size:var(--type-label);height:auto;min-height:44px}.viewer-toolbar .segment-control>button{font-size:var(--type-label);height:auto;min-height:36px;padding:6px 10px}.viewer-tools .icon-button{min-width:32px;min-height:36px}.topbar{height:auto;min-height:72px;flex-wrap:wrap;padding-block:10px}.top-actions{margin-left:auto}.setup-sidebar{top:72px}.workbench-grid,.evidence-body{display:block}.metric-table-heading{margin-top:24px}.mobile-history-action{display:block}.stage{min-height:400px}.reduction-mini{flex-wrap:wrap}.viewer-error{inset:20% 6%;overflow:auto}.reference-panel.expanded{left:12px;top:84px}.asset-summary{overflow-wrap:anywhere}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

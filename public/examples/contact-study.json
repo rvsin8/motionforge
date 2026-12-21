@@ -1,0 +1,30 @@
+{
+  "sourceSha256": "b7001eaeea8254bd44773bcd247e78696d94169388fbb2a1800fc69434e777d9",
+  "mapping": {
+    "hips": 3,
+    "left_hip": 8,
+    "left_knee": 9,
+    "left_ankle": 10,
+    "right_hip": 4,
+    "right_knee": 5,
+    "right_ankle": 6
+  },
+  "calibration": {
+    "metersPerUnit": 1,
+    "floorM": 0.01748462639015408,
+    "sole": {
+      "left": [
+        -0.27410412384480726,
+        -0.010180228312761816,
+        -0.010405725719595665
+      ],
+      "right": [
+        -0.15820921952593034,
+        0.0009271946580928919,
+        0.017902431836629318
+      ]
+    }
+  },
+  "clipIndex": 2,
+  "description": "Modeled Cesium character with original walk and explicitly synthetic 4 cm and 10 cm slides; calibration plane through the posed mesh minimum."
+}

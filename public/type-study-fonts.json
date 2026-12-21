@@ -1,0 +1,182 @@
+[
+  {
+    "family": "Barlow",
+    "requestedWeights": "400;500;600",
+    "license": "SIL OFL 1.1",
+    "licenseURL": "https://raw.githubusercontent.com/google/fonts/main/ofl/barlow/OFL.txt",
+    "stylesheetURL": "https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap",
+    "files": [
+      {
+        "file": "barlow-0.ttf",
+        "bytes": 82624,
+        "sha256": "a35caa4687f434d66453c1fe423d7074cfa9fd7ab80c19b0780f3862887d2fc9",
+        "glyphCoverage": 525,
+        "englishASCII": true,
+        "symbols": {
+          "\u00b1": true,
+          "\u00d7": true,
+          "\u00b2": true,
+          "\u00b0": true,
+          "\u2192": false,
+          "\u2191": false
+        }
+      },
+      {
+        "file": "barlow-1.ttf",
+        "bytes": 81924,
+        "sha256": "91c841fdfa8e7b94ffedbb983a363947ba6ed720f3bbf0c71d48b618053655bc",
+        "glyphCoverage": 525,
+        "englishASCII": true,
+        "symbols": {
+          "\u00b1": true,
+          "\u00d7": true,
+          "\u00b2": true,
+          "\u00b0": true,
+          "\u2192": false,
+          "\u2191": false
+        }
+      },
+      {
+        "file": "barlow-2.ttf",
+        "bytes": 85876,
+        "sha256": "c15439e7a03af5714282ec1780ff7b0214ec6a7db96300b54928dbcd2569ca0c",
+        "glyphCoverage": 525,
+        "englishASCII": true,
+        "symbols": {
+          "\u00b1": true,
+          "\u00d7": true,
+          "\u00b2": true,
+          "\u00b0": true,
+          "\u2192": false,
+          "\u2191": false
+        }
+      }
+    ]
+  },
+  {
+    "family": "Barlow Condensed",
+    "requestedWeights": "600",
+    "license": "SIL OFL 1.1",
+    "licenseURL": "https://raw.githubusercontent.com/google/fonts/main/ofl/barlowcondensed/OFL.txt",
+    "stylesheetURL": "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&display=swap",
+    "files": [
+      {
+        "file": "barlowcondensed-0.ttf",
+        "bytes": 86636,
+        "sha256": "0d85af813fc3ed87db0c6265515689b2eef5cbaf7aab17922528dfc95a2cd73f",
+        "glyphCoverage": 525,
+        "englishASCII": true,
+        "symbols": {
+          "\u00b1": true,
+          "\u00d7": true,
+          "\u00b2": true,
+          "\u00b0": true,
+          "\u2192": false,
+          "\u2191": false
+        }
+      }
+    ]
+  },
+  {
+    "family": "Newsreader",
+    "requestedWeights": "500",
+    "license": "SIL OFL 1.1",
+    "licenseURL": "https://raw.githubusercontent.com/google/fonts/main/ofl/newsreader/OFL.txt",
+    "stylesheetURL": "https://fonts.googleapis.com/css2?family=Newsreader:wght@500&display=swap",
+    "files": [
+      {
+        "file": "newsreader-0.ttf",
+        "bytes": 111588,
+        "sha256": "68c4493c7c6c9aaff48defeeb6408e7ce705efc4c33363de4d9d6f5e07775064",
+        "glyphCoverage": 564,
+        "englishASCII": true,
+        "symbols": {
+          "\u00b1": true,
+          "\u00d7": true,
+          "\u00b2": true,
+          "\u00b0": true,
+          "\u2192": false,
+          "\u2191": false
+        }
+      }
+    ]
+  },
+  {
+    "family": "Source Sans 3",
+    "requestedWeights": "400;600",
+    "license": "SIL OFL 1.1",
+    "licenseURL": "https://raw.githubusercontent.com/google/fonts/main/ofl/sourcesans3/OFL.txt",
+    "stylesheetURL": "https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap",
+    "files": [
+      {
+        "file": "sourcesans3-0.ttf",
+        "bytes": 234708,
+        "sha256": "20ab9752bd19a373dba627393b6c142e6cf8fc2f219119a8e0cb1442ef679ec5",
+        "glyphCoverage": 1615,
+        "englishASCII": true,
+        "symbols": {
+          "\u00b1": true,
+          "\u00d7": true,
+          "\u00b2": true,
+          "\u00b0": true,
+          "\u2192": true,
+          "\u2191": true
+        }
+      },
+      {
+        "file": "sourcesans3-1.ttf",
+        "bytes": 234680,
+        "sha256": "950e66c48e5e60c9407421d0fa601047176f17e0d22a598bbd084dde45a98be2",
+        "glyphCoverage": 1615,
+        "englishASCII": true,
+        "symbols": {
+          "\u00b1": true,
+          "\u00d7": true,
+          "\u00b2": true,
+          "\u00b0": true,
+          "\u2192": true,
+          "\u2191": true
+        }
+      }
+    ]
+  },
+  {
+    "family": "Recursive",
+    "requestedWeights": "400;600",
+    "license": "SIL OFL 1.1",
+    "licenseURL": "https://raw.githubusercontent.com/google/fonts/main/ofl/recursive/OFL.txt",
+    "stylesheetURL": "https://fonts.googleapis.com/css2?family=Recursive:wght@400;600&display=swap",
+    "files": [
+      {
+        "file": "recursive-0.ttf",
+        "bytes": 129756,
+        "sha256": "53c90f9dab2c198c41ee1b689415aa6db035da587d257bf124bc6ee336980b60",
+        "glyphCoverage": 745,
+        "englishASCII": true,
+        "symbols": {
+          "\u00b1": true,
+          "\u00d7": true,
+          "\u00b2": true,
+          "\u00b0": true,
+          "\u2192": true,
+          "\u2191": true
+        }
+      },
+      {
+        "file": "recursive-1.ttf",
+        "bytes": 129760,
+        "sha256": "9bd60595d9d0b2a8ae8ddb2d2222693fbc30dec59bb4a9fdf9bedac985f75049",
+        "glyphCoverage": 745,
+        "englishASCII": true,
+        "symbols": {
+          "\u00b1": true,
+          "\u00d7": true,
+          "\u00b2": true,
+          "\u00b0": true,
+          "\u2192": true,
+          "\u2191": true
+        }
+      }
+    ]
+  }
+]
