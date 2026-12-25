@@ -1,0 +1,31 @@
+import {test,expect} from '@playwright/test';
+
+for(const width of [1440,390])test(`studio workflow and editing controls at ${width}`,async({page})=>{
+ await page.setViewportSize({width,height:900});
+ await page.goto('/');
+ await expect(page.getByRole('button',{name:'Confirm setup',exact:true})).toBeEnabled();
+ const progress=page.getByRole('list',{name:'Repair workflow'});
+ await expect(progress.locator('[aria-current="step"]')).toContainText('Calibrate');
+ await expect(page.locator('.original-label')).toContainText('Source clip');
+ await expect(page.locator('.corrected-label')).toContainText('Source until repaired');
+ await page.getByRole('button',{name:'Confirm setup',exact:true}).click();
+ await page.getByRole('button',{name:'Confirm rig & floor',exact:true}).click();
+ await expect(progress.locator('[aria-current="step"]')).toContainText('Review contacts');
+ await page.getByRole('button',{name:'Approve all',exact:true}).click();
+ await expect(progress.locator('[aria-current="step"]')).toContainText('Preview repair');
+ await page.getByRole('button',{name:'Preview repair',exact:true}).click();
+ await expect(page.getByText('2 contact(s) corrected',{exact:true})).toBeVisible();
+ await expect(progress.locator('[data-state="complete"]')).toHaveCount(3);
+ await expect(page.locator('.corrected-label')).toContainText('Repair preview');
+ await page.getByRole('button',{name:'Original',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Original',exact:true})).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('.corrected-label')).toHaveCount(0);
+ await page.getByRole('button',{name:'Compare',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Compare',exact:true})).toHaveAttribute('aria-pressed','true');
+ await page.getByRole('button',{name:'Slide velocity',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Slide velocity',exact:true})).toHaveAttribute('aria-pressed','true');
+ await expect(page.getByRole('slider',{name:/foot slide speed inspection time/})).toBeVisible();
+ await page.getByRole('button',{name:'Show sample data table',exact:true}).click();
+ await expect(page.getByRole('columnheader',{name:'Original (cm/s)',exact:true})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
