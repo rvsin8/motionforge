@@ -124,6 +124,17 @@ describe('MF06 portable export and MF08 source reversibility',()=>{
     after.samples.boneLengthMaxRelativeError=.002;
     await expect(verifiedExport(asset,settings,correction,before,after,1)).rejects.toThrow(/segment length/);
   });
+  it('blocks an extra non-leg track and duplicate tracks even when old track values are intact',async()=>{
+    const {asset,settings,clip}=fixture(),samples=sampleMotion(asset,clip,settings);
+    const before=analysis(samples,settings),correction=correctMotion(asset,clip,settings,samples);
+    const after=analysis(sampleMotion(asset,correction.clip,settings),settings);
+    const extra=correction.clip.clone();
+    const hips=asset.nodes.get(settings.mapping.hips!)!;
+    extra.tracks.push(new THREE.VectorKeyframeTrack(hips.name+'.scale',[0,1],[1,1,1,2,2,2]));
+    await expect(verifiedExport(asset,settings,{...correction,clip:extra},before,after,1)).rejects.toThrow(/unrelated animation channel/);
+    const duplicate=correction.clip.clone();duplicate.tracks.push(duplicate.tracks[0].clone());
+    await expect(verifiedExport(asset,settings,{...correction,clip:duplicate},before,after,1)).rejects.toThrow(/Duplicate animation channels/);
+  });
   it('validates, reloads, retains all clips, remaps stable IDs, and reproduces corrected metrics',async()=>{
     const generated=createDemoAsset(),bytes=await sceneToGLB(generated),validation=await validateGLB(bytes);expect(validation.issues.numErrors).toBe(0);
     const asset=await loadGLB(bytes,'FORGE-01.glb'),settings=fixture().settings;settings.mapping=suggestMapping(asset);

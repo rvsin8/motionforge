@@ -36,9 +36,31 @@ export function exportMapping(original:RigMapping,reloaded:LoadedAsset):RigMappi
   for(const key of RIG_KEYS){const found=Array.from(reloaded.nodes).filter(([,n])=>n.userData.mfOriginNodeIndex===original[key]);if(found.length!==1)throw new Error(`Export reload lost the stable identity for ${key}.`);mapping[key]=found[0][0];}
   return mapping;
 }
+/** Check both directions: preserving every old track is insufficient if an extra
+ * unrelated channel could change the animation when the corrected clip is played. */
+function requireUnchangedChannels(asset:LoadedAsset,settings:Settings,original:LoadedAsset['clips'][number],corrected:LoadedAsset['clips'][number]){
+  const permitted=new Set(RIG_KEYS.filter(k=>k!=='hips').map(k=>asset.nodes.get(settings.mapping[k]!)?.name).filter((name):name is string=>!!name).map(name=>name+'.quaternion'));
+  const index=(clip:typeof original)=>{
+    const tracks=new Map(clip.tracks.map(track=>[track.name,track]));
+    if(tracks.size!==clip.tracks.length)throw new Error('Duplicate animation channels cannot be verified.');
+    return tracks;
+  };
+  const old=index(original),next=index(corrected);
+  const refuse=()=>{throw new Error('An unrelated animation channel changed. Export was blocked.');};
+  for(const [name,track] of old){
+    if(permitted.has(name))continue;
+    const same=next.get(name);
+    if(!same||same.getInterpolation()!==track.getInterpolation()||same.times.length!==track.times.length||same.values.length!==track.values.length||!track.times.every((v,i)=>same.times[i]===v)||!track.values.every((v,i)=>same.values[i]===v))refuse();
+  }
+  for(const name of next.keys())if(!old.has(name)&&!permitted.has(name))refuse();
+}
 export async function verifiedExport(asset:LoadedAsset,settings:Settings,correction:Correction,before:Analysis,after:Analysis,revision:number) {
   if(!Number.isSafeInteger(revision)||revision<1||before.revision!==revision||after.revision!==revision)throw new Error('The preview is from a different project revision. Run the repair again before exporting.');
   requireFixedBoneLengths(before.samples.boneLengthMaxRelativeError,after.samples.boneLengthMaxRelativeError);
+  const original=asset.clips[settings.clipIndex];
+  if(!original)throw new Error('The source clip no longer exists.');
+  requireUnchangedChannels(asset,settings,original,correction.clip);
+  const untouched=true;
   const clips=asset.clips.map((c,i)=>i===settings.clipIndex?correction.clip:c);
   const bytes=await sceneToGLB(asset,clips),validation=await validateGLB(bytes);
   if(validation.issues.numErrors>0)throw new Error(`Export blocked: the Khronos validator reported ${validation.issues.numErrors} error(s). ${validation.issues.messages.filter(m=>m.severity===0).slice(0,2).map(m=>m.message).join(' ')}`);
@@ -51,15 +73,6 @@ export async function verifiedExport(asset:LoadedAsset,settings:Settings,correct
   const reloadFull=summarize(samples,settings.intervals,settings.calibration.floorM,0,before.samples);
   const reloadInterior=summarize(samples,settings.intervals,settings.calibration.floorM,settings.blendS,before.samples);
   const metricDelta=Math.max(compareExportMetrics(reloadFull,after.metrics),compareExportMetrics(reloadInterior,after.interior));
-  const original=asset.clips[settings.clipIndex];
-  // Root, translations, scale, and unrelated animation channels must be byte-for-byte unchanged before serialization.
-  let untouched=true;
-  for(const track of original.tracks){
-    const same=correction.clip.tracks.find(t=>t.name===track.name);
-    const isLegRotation=track.name.endsWith('.quaternion')&&RIG_KEYS.filter(k=>k!=='hips').some(k=>asset.nodes.get(settings.mapping[k]!)?.name===track.name.slice(0,-11));
-    if(!isLegRotation&&(!same||same.times.length!==track.times.length||same.values.length!==track.values.length||!track.times.every((v,i)=>same.times[i]===v)||!track.values.every((v,i)=>same.values[i]===v)))untouched=false;
-  }
-  if(!untouched)throw new Error('An unrelated animation channel changed. Export was blocked.');
   const report={
     schemaVersion:SCHEMA_VERSION,generatedAt:new Date().toISOString(),sourceRevision:revision,
     asset:{name:asset.name,sourceSha256:asset.hash,sizeBytes:asset.bytes.byteLength,bones:asset.boneCount,triangles:asset.triangles},
