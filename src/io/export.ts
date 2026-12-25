@@ -6,7 +6,7 @@ import type { Correction } from '../motion/correction';
 import { sampleMotion } from '../motion/sampler';
 import { summarize } from '../motion/metrics';
 import {migrateProject,migratePose} from './project-schema';
-import {compareExportMetrics, EXPORT_METRIC_TOLERANCE} from './export-evidence';
+import {compareExportMetrics, EXPORT_METRIC_TOLERANCE, requireFixedBoneLengths} from './export-evidence';
 
 export async function prepareExportTools(){await Promise.all([import('three/addons/exporters/GLTFExporter.js'),import('gltf-validator')]);}
 
@@ -38,6 +38,7 @@ export function exportMapping(original:RigMapping,reloaded:LoadedAsset):RigMappi
 }
 export async function verifiedExport(asset:LoadedAsset,settings:Settings,correction:Correction,before:Analysis,after:Analysis,revision:number) {
   if(!Number.isSafeInteger(revision)||revision<1||before.revision!==revision||after.revision!==revision)throw new Error('The preview is from a different project revision. Run the repair again before exporting.');
+  requireFixedBoneLengths(before.samples.boneLengthMaxRelativeError,after.samples.boneLengthMaxRelativeError);
   const clips=asset.clips.map((c,i)=>i===settings.clipIndex?correction.clip:c);
   const bytes=await sceneToGLB(asset,clips),validation=await validateGLB(bytes);
   if(validation.issues.numErrors>0)throw new Error(`Export blocked: the Khronos validator reported ${validation.issues.numErrors} error(s). ${validation.issues.messages.filter(m=>m.severity===0).slice(0,2).map(m=>m.message).join(' ')}`);
@@ -46,6 +47,7 @@ export async function verifiedExport(asset:LoadedAsset,settings:Settings,correct
   if(!clip)throw new Error('Export reload did not retain the corrected clip.');
   if(reloaded.clips.length!==asset.clips.length||asset.clips.some((c,i)=>i!==settings.clipIndex&&!reloaded.clips.some(r=>r.name===c.name)))throw new Error('Export reload did not retain the other animation clips.');
   const samples=sampleMotion(reloaded,clip,reloadSettings);
+  requireFixedBoneLengths(samples.boneLengthMaxRelativeError);
   const reloadFull=summarize(samples,settings.intervals,settings.calibration.floorM,0,before.samples);
   const reloadInterior=summarize(samples,settings.intervals,settings.calibration.floorM,settings.blendS,before.samples);
   const metricDelta=Math.max(compareExportMetrics(reloadFull,after.metrics),compareExportMetrics(reloadInterior,after.interior));

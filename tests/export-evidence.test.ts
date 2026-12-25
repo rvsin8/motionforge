@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { IntervalMetric, MetricSummary } from '../src/contracts';
-import { compareExportMetrics } from '../src/io/export-evidence';
+import { compareExportMetrics, requireFixedBoneLengths } from '../src/io/export-evidence';
 
 function metrics(): MetricSummary {
   const row: IntervalMetric = { intervalId:'left-1', foot:'left', start:0, end:1, sampleCount:61, sampledDuration:1, travelM:.1, meanSpeedMps:.1, speedPerLegLength:.1, rmsM:.04, maxAnchorErrorM:.05, maxPenetrationM:0 };
@@ -31,4 +31,9 @@ describe('Export metric evidence',()=>{
     }
     expect(()=>compareExportMetrics(actual,expected)).toThrow(/contact mask|non-finite|metrics differ/);
   });
+});
+
+describe('Rotation-only export',()=>{
+  it('accepts finite lengths within the declared threshold',()=>expect(()=>requireFixedBoneLengths(0,.0002,.001)).not.toThrow());
+  it.each([.001001,NaN,Infinity,-.01])('refuses invalid segment-length error %s',error=>expect(()=>requireFixedBoneLengths(0,error)).toThrow(/segment length/));
 });

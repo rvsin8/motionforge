@@ -33,3 +33,10 @@ export function compareExportMetrics(actual: MetricSummary, expected: MetricSumm
   }
   return maximum;
 }
+
+/** Rotation-only correction must not modify segment lengths beyond 0.1%. */
+export function requireFixedBoneLengths(...errors: number[]): void {
+  if(errors.some(error=>!Number.isFinite(error)||error<0||error>.001)){
+    throw new Error('Export blocked: segment length varies by more than 0.1%, or the measurement is invalid.');
+  }
+}
