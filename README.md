@@ -27,6 +27,12 @@ The [contact review build](https://github.com/rvsin8/motionforge/tree/e087472150
 
 These are measurements from the synthetic fixture, not motion capture or a browser performance result. The comparison is in the review branch, not the default build.
 
+## Export and backup safeguards
+
+The export verifier refuses stale analysis revisions, missing or duplicate contact rows, non-finite metrics, and changes above the declared numerical tolerance. Rotation-only correction must stay within the existing 0.1% segment-length limit in the source, preview and reloaded export. The corrected clip is checked for added, removed, duplicated or altered unrelated channels before serialization. Project import also refuses ZIPs with duplicate recognized filenames instead of accepting whichever entry comes last.
+
+Run `npm test` and `npm run typecheck` to replay the checks. The procedural GLB test serializes, validates and reloads the actual corrected clip; the shipped derived contact-study asset tests geometry and numerical behavior without GPU texture rendering. These checks establish bounded fixture behavior, not arbitrary production rigs, physical contact or real-device graphics.
+ 
 ## Scope
 
 - Target: humanoid rigs that fit the supported joint map and a calibrated flat floor.

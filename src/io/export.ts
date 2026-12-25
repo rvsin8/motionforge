@@ -106,10 +106,12 @@ export function makeBundle(asset:LoadedAsset,project:BundleProject,report:unknow
 }
 export function readBundle(bytes:Uint8Array):{source:ArrayBuffer;project:BundleProject;pose:PoseOutput|null;video?:Uint8Array} {
   if(bytes.byteLength>150*1024*1024)throw new Error('Project bundle exceeds 150 MB.');
-  let total=0,oversize=false;
+  let total=0,oversize=false,duplicate=false;
+  const seen=new Set<string>();
   const permitted=new Set(['source.glb','project.json','report.json','model_manifest.json','pose.json','reference.video','corrected.glb','sample_credits.txt']);
   let files:Record<string,Uint8Array>;
-  try{files=unzipSync(bytes,{filter:entry=>{total+=entry.originalSize;if(total>250*1024*1024||entry.originalSize>110*1024*1024||entry.name==='project.json'&&entry.originalSize>10*1024*1024){oversize=true;return false;}return permitted.has(entry.name);}});}catch{throw new Error('This project ZIP could not be read. Choose a complete Motionforge backup; your current work is unchanged.');}
+  try{files=unzipSync(bytes,{filter:entry=>{total+=entry.originalSize;if(total>250*1024*1024||entry.originalSize>110*1024*1024||entry.name==='project.json'&&entry.originalSize>10*1024*1024){oversize=true;return false;}if(!permitted.has(entry.name))return false;if(seen.has(entry.name)){duplicate=true;return false;}seen.add(entry.name);return true;}});}catch{throw new Error('This project ZIP could not be read. Choose a complete Motionforge backup; your current work is unchanged.');}
+  if(duplicate)throw new Error('The project ZIP contains duplicate backup files. Choose an unambiguous backup.');
   if(oversize)throw new Error('The expanded project exceeds the safe bundle size limit.');
   if(!files['source.glb']||!files['project.json'])throw new Error('The bundle must contain source.glb and project.json.');
   if(files['source.glb'].byteLength>30*1024*1024)throw new Error('The bundled GLB exceeds 30 MB.');
