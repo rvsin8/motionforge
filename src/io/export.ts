@@ -6,6 +6,7 @@ import type { Correction } from '../motion/correction';
 import { sampleMotion } from '../motion/sampler';
 import { summarize } from '../motion/metrics';
 import {migrateProject,migratePose} from './project-schema';
+import {compareExportMetrics, EXPORT_METRIC_TOLERANCE} from './export-evidence';
 
 export async function prepareExportTools(){await Promise.all([import('three/addons/exporters/GLTFExporter.js'),import('gltf-validator')]);}
 
@@ -46,10 +47,7 @@ export async function verifiedExport(asset:LoadedAsset,settings:Settings,correct
   const samples=sampleMotion(reloaded,clip,reloadSettings);
   const reloadFull=summarize(samples,settings.intervals,settings.calibration.floorM,0,before.samples);
   const reloadInterior=summarize(samples,settings.intervals,settings.calibration.floorM,settings.blendS,before.samples);
-  const deltas=[Math.abs(reloadFull.totalTravelM-after.metrics.totalTravelM),Math.abs(reloadFull.meanSpeedMps-after.metrics.meanSpeedMps),Math.abs(reloadFull.maxPenetrationM-after.metrics.maxPenetrationM),Math.abs(reloadInterior.meanSpeedMps-after.interior.meanSpeedMps)];
-  for(const [reloadedMetrics,expectedMetrics] of [[reloadFull,after.metrics],[reloadInterior,after.interior]])for(const m of reloadedMetrics.intervals){const expected=expectedMetrics.intervals.find(x=>x.intervalId===m.intervalId);if(!expected)throw new Error('The round-trip contact mask differs from the preview.');for(const key of ['travelM','meanSpeedMps','rmsM','maxPenetrationM','maxAnchorErrorM'] as const)deltas.push(Math.abs(m[key]-expected[key]));}
-  const metricDelta=Math.max(...deltas);
-  if(metricDelta>1e-4)throw new Error(`Export reload metrics differ by ${metricDelta.toExponential(3)} (maximum 0.0001).`);
+  const metricDelta=Math.max(compareExportMetrics(reloadFull,after.metrics),compareExportMetrics(reloadInterior,after.interior));
   const original=asset.clips[settings.clipIndex];
   // Root, translations, scale, and unrelated animation channels must be byte-for-byte unchanged before serialization.
   let untouched=true;
@@ -69,7 +67,7 @@ export async function verifiedExport(asset:LoadedAsset,settings:Settings,correct
     diagnostics:{before:before.findings,after:after.findings},
     correction:{...correction.evidence,rootTracksUnchanged:untouched},
     export:{sha256:await sha256(bytes),sizeBytes:bytes.byteLength,clipCount:reloaded.clips.length,validator:validation,reloadedMetrics:reloadFull,reloadedInterior:reloadInterior,maxMetricDelta:metricDelta,remappedRig:mapped},
-    acceptanceChecks:{validatorZeroErrors:validation.issues.numErrors===0,roundTripWithinTolerance:metricDelta<=1e-4,otherClipsRetained:true,unrelatedChannelsUnchanged:untouched,boneLengthWithinPointOnePercent:samples.boneLengthMaxRelativeError<=.001},
+    acceptanceChecks:{validatorZeroErrors:validation.issues.numErrors===0,roundTripWithinTolerance:metricDelta<=EXPORT_METRIC_TOLERANCE,otherClipsRetained:true,unrelatedChannelsUnchanged:untouched,boneLengthWithinPointOnePercent:samples.boneLengthMaxRelativeError<=.001},
     interpretation:'Synthetic fixtures establish numerical correctness only. This report does not establish performance on arbitrary production characters or infer calibrated 3D motion from video.',
   };
   return {bytes,report,validation,reloaded};
