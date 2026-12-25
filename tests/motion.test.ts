@@ -110,6 +110,13 @@ describe('MF03 contact review and MF04/MF05 correction',()=>{
   });
 });
 describe('MF06 portable export and MF08 source reversibility',()=>{
+  it('blocks stale before or after evidence before building a corrected GLB',async()=>{
+    const {asset,settings,clip}=fixture(),samples=sampleMotion(asset,clip,settings);
+    const before=analysis(samples,settings),correction=correctMotion(asset,clip,settings,samples);
+    const after=analysis(sampleMotion(asset,correction.clip,settings),settings);
+    await expect(verifiedExport(asset,settings,correction,{...before,revision:2},after,1)).rejects.toThrow(/different project revision/);
+    await expect(verifiedExport(asset,settings,correction,before,{...after,revision:2},1)).rejects.toThrow(/different project revision/);
+  });
   it('validates, reloads, retains all clips, remaps stable IDs, and reproduces corrected metrics',async()=>{
     const generated=createDemoAsset(),bytes=await sceneToGLB(generated),validation=await validateGLB(bytes);expect(validation.issues.numErrors).toBe(0);
     const asset=await loadGLB(bytes,'FORGE-01.glb'),settings=fixture().settings;settings.mapping=suggestMapping(asset);

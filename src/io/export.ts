@@ -37,6 +37,7 @@ export function exportMapping(original:RigMapping,reloaded:LoadedAsset):RigMappi
   return mapping;
 }
 export async function verifiedExport(asset:LoadedAsset,settings:Settings,correction:Correction,before:Analysis,after:Analysis,revision:number) {
+  if(!Number.isSafeInteger(revision)||revision<1||before.revision!==revision||after.revision!==revision)throw new Error('The preview is from a different project revision. Run the repair again before exporting.');
   const clips=asset.clips.map((c,i)=>i===settings.clipIndex?correction.clip:c);
   const bytes=await sceneToGLB(asset,clips),validation=await validateGLB(bytes);
   if(validation.issues.numErrors>0)throw new Error(`Export blocked: the Khronos validator reported ${validation.issues.numErrors} error(s). ${validation.issues.messages.filter(m=>m.severity===0).slice(0,2).map(m=>m.message).join(' ')}`);
