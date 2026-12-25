@@ -11,6 +11,7 @@ import './phase.css';
 import './review.css';
 import './introduction.css';
 import './contact-score.css';
+import './studio.css';
 class ErrorBoundary extends React.Component<{children:React.ReactNode},{message:string}>{
   state={message:''};
   static getDerivedStateFromError(error:Error){return {message:error.message};}
