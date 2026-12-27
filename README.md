@@ -21,6 +21,12 @@ npm run test:e2e
 npm run build
 ```
 
+## Studio workbench
+
+The editor keeps the original and repair preview on a matched slate stage, with copper and blue sole markers matching the actual left/right trajectories. The contact ruler, approved contact lanes and numeric inspector use the same clip time. The workflow indicator reads live calibration, analysis, approvals and preview state; "previewed" does not mean every requested correction was possible. Use the inspector to see the exact refusals and the Export dialog for verification.
+
+The original contact-study illustration remains available under **About the foot-contact study**; it is explanatory artwork, not a gameplay screenshot or measured output.
+
 ## A repair can help without fixing the whole contact
 
 The [contact review build](https://github.com/rvsin8/motionforge/tree/e087472150d02a3682d5c0cb0059772db64c9386) lets you select an approved contact and jump straight to its comparison. On the built-in synthetic left-foot contact, slide inside the contact fell from 4.00 to below 0.01 cm/s. Positional drift across the full one-second window fell from 11.74 to 4.55 mm RMS, but the full-window slide rate stayed essentially the same once the transition ramps were counted. The unreachable stress case is refused and left unchanged.
