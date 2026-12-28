@@ -14,7 +14,7 @@ export function Timeline({settings,analysis,after,duration,time,playing,speed,se
   const lanes=useMemo(()=>Object.fromEntries(FEET.map(f=>[f,contactLanes(settings.intervals.filter(iv=>iv.foot===f))])) as Record<Foot,ReturnType<typeof contactLanes>>,[settings.intervals]);
   const bandStyle=(iv:ContactInterval):CSSProperties=>({left:0,width:'100%',transform:`translateX(${iv.start/duration*100}%) scaleX(${(iv.end-iv.start)/duration})`,'--band-inverse':duration/(iv.end-iv.start),'--band-width':`${(iv.end-iv.start)/duration*100}%`} as CSSProperties);
   const dragCleanup=useRef<(()=>void)|null>(null);
-  useEffect(()=>setDraft(settings.intervals),[settings.intervals]);
+  useEffect(()=>{dragCleanup.current?.();setDraft(settings.intervals);},[settings.intervals,duration]);
   useEffect(()=>()=>dragCleanup.current?.(),[]);
   const interval=draft.find(x=>x.id===selected);
   const commit=(label:string,ivs:ContactInterval[])=>{setDraft(ivs);if(!onEdit(label,ivs))setDraft(settings.intervals);};
@@ -27,10 +27,11 @@ export function Timeline({settings,analysis,after,duration,time,playing,speed,se
   };
   const approveAll=()=>commit('Approve detected contacts',draft.map(x=>({...x,approved:true})));
   function startDrag(event:React.PointerEvent,iv:ContactInterval,handle:'start'|'end'|'move'){
-    dragCleanup.current?.();event.preventDefault();setDragging(true);setSelected(iv.id);setFoot(iv.foot);setPlaying(false);
+    if(dragCleanup.current||event.button!==0||!event.isPrimary)return;
+    event.preventDefault();setDragging(true);setSelected(iv.id);setFoot(iv.foot);setPlaying(false);
     const band=event.currentTarget.closest('.contact-block') as HTMLElement;
     band.setPointerCapture(event.pointerId);
-    const release=()=>{if(band.hasPointerCapture(event.pointerId))band.releasePointerCapture(event.pointerId);};
+    const release=()=>{band.removeEventListener('lostpointercapture',lost);if(band.hasPointerCapture(event.pointerId))band.releasePointerCapture(event.pointerId);};
     const row=event.currentTarget.closest('.contact-track') as HTMLElement,rect=row.getBoundingClientRect(),x=event.clientX,originalTime=time;
     let updated=draft;
     const move=(e:PointerEvent)=>{
@@ -42,10 +43,12 @@ export function Timeline({settings,analysis,after,duration,time,playing,speed,se
       else {start=Math.max(0,Math.min(duration-(iv.end-iv.start),iv.start+delta));end=start+(iv.end-iv.start);}
       updated=draft.map(v=>v.id===iv.id?{...v,start,end,origin:'manual' as const}:v);setDraft(updated);seek(handle==='end'?end:start);
     };
-    const finish=(e:PointerEvent)=>{if(e.pointerId!==event.pointerId)return;window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',finish);window.removeEventListener('pointercancel',cancel);window.removeEventListener('keydown',escape,true);window.removeEventListener('blur',cancel);release();setDragging(false);dragCleanup.current=null;if(!matchMedia('(prefers-reduced-motion: reduce)').matches){for(const grip of band.querySelectorAll<HTMLElement>('.contact-handle')){grip.getAnimations().forEach(a=>a.cancel());grip.animate(Array.from({length:25},(_,i)=>{const t=i/80;return {translate:`0 ${(-3*Math.exp(-15*t)*Math.cos(Math.sqrt(380-225)*t)).toFixed(3)}px`};}),{duration:300,easing:'linear'});}}if(updated!==draft)commit('Adjust contact interval',updated);else seek(iv.start);};
-    const cancel=()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',finish);window.removeEventListener('pointercancel',cancel);window.removeEventListener('keydown',escape,true);window.removeEventListener('blur',cancel);release();setDragging(false);setDraft(settings.intervals);seek(originalTime);dragCleanup.current=null;};
+    const finish=(e:PointerEvent)=>{if(e.pointerId!==event.pointerId)return;window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',finish);window.removeEventListener('pointercancel',pointerCancel);window.removeEventListener('keydown',escape,true);window.removeEventListener('blur',cancel);release();setDragging(false);dragCleanup.current=null;if(!matchMedia('(prefers-reduced-motion: reduce)').matches){for(const grip of band.querySelectorAll<HTMLElement>('.contact-handle')){grip.getAnimations().forEach(a=>a.cancel());grip.animate(Array.from({length:25},(_,i)=>{const t=i/80;return {translate:`0 ${(-3*Math.exp(-15*t)*Math.cos(Math.sqrt(380-225)*t)).toFixed(3)}px`};}),{duration:300,easing:'linear'});}}if(updated!==draft)commit('Adjust contact interval',updated);else seek(iv.start);};
+    const cancel=()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',finish);window.removeEventListener('pointercancel',pointerCancel);window.removeEventListener('keydown',escape,true);window.removeEventListener('blur',cancel);release();setDragging(false);setDraft(settings.intervals);seek(originalTime);dragCleanup.current=null;};
+    const pointerCancel=(e:PointerEvent)=>{if(e.pointerId===event.pointerId)cancel();};
+    const lost=(e:PointerEvent)=>{if(e.pointerId===event.pointerId)cancel();};
     const escape=(e:KeyboardEvent)=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();cancel();}};
-    window.addEventListener('keydown',escape,true);window.addEventListener('blur',cancel);window.addEventListener('pointermove',move);window.addEventListener('pointerup',finish);window.addEventListener('pointercancel',cancel);dragCleanup.current=cancel;
+    window.addEventListener('keydown',escape,true);window.addEventListener('blur',cancel);window.addEventListener('pointermove',move);window.addEventListener('pointerup',finish);window.addEventListener('pointercancel',pointerCancel);band.addEventListener('lostpointercapture',lost);dragCleanup.current=cancel;
   }
   const ticks=Array.from({length:6},(_,i)=>duration*i/5);
   return <section className={`timeline-panel ${dragging?'is-planting':''}`} aria-label="Playback and contact review">

@@ -18,3 +18,16 @@ test('double-clicking a contact does not duplicate it; adding at clip end select
  const start=Number(await page.getByLabel('Contact start seconds',{exact:true}).inputValue()),end=Number(await page.getByLabel('Contact end seconds',{exact:true}).inputValue());
  expect(start).toBeGreaterThanOrEqual(0);expect(end).toBeGreaterThan(start);
 });
+
+test('losing capture restores a moved contact and other pointers do not cancel it',async({page})=>{
+ await page.goto('/');await page.getByRole('button',{name:'Confirm setup',exact:true}).click();await page.getByRole('button',{name:'Confirm rig & floor',exact:true}).click();
+ const band=page.locator('.contact-block').first();await band.click();
+ const before=await band.getAttribute('aria-label'),box=(await band.boundingBox())!;
+ const time=await page.getByLabel('Animation time',{exact:true}).inputValue();
+ await page.mouse.move(box.x+box.width/2,box.y+22);await page.mouse.down();await page.mouse.move(box.x+box.width/2+20,box.y+22,{steps:4});
+ await band.evaluate(el=>window.dispatchEvent(new PointerEvent('pointercancel',{pointerId:99})));
+ await expect(page.locator('.timeline-panel')).toHaveClass(/is-planting/);
+ await band.evaluate(el=>el.dispatchEvent(new PointerEvent('lostpointercapture',{pointerId:1})));
+ await page.mouse.up();await expect(page.locator('.timeline-panel')).not.toHaveClass(/is-planting/);
+ await expect(band).toHaveAttribute('aria-label',before!);await expect(page.getByLabel('Animation time',{exact:true})).toHaveValue(time);
+});
