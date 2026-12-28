@@ -5,3 +5,14 @@ export function manualRange(time:number, length:number, duration:number):{start:
   const start=Math.max(0,Math.min(duration-span,time));
   return {start,end:Math.min(duration,start+span)};
 }
+
+/** A valid imported short interval must remain editable without expanding it. */
+export function minimumRangeSize(start:number,end:number):number {
+  return Math.min(.02,end-start);
+}
+export function splitPoint(start:number,end:number,time:number):number|null {
+  const half=(end-start)/2;
+  if(!Number.isFinite(start)||!Number.isFinite(end)||half<.02-1e-10)return null;
+  const middle=start+half;
+  return time>=start+.02 && time<=end-.02 ? time : middle;
+}
