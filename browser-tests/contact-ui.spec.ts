@@ -8,3 +8,13 @@ test('contact manipulation cancels, reverses, edits by keyboard and preserves so
 test('reference navigation waits for the actual source installation',async({page})=>{
  let release!:()=>void;const pending=new Promise<void>(r=>{release=r;});await page.route('**/examples/contact-study.glb.gz',async route=>{await pending;await route.continue();});await page.goto('/',{waitUntil:'domcontentloaded'});await expect(page.getByRole('button',{name:'Reference',exact:true})).toBeDisabled();release();await expect(page.getByRole('button',{name:'Reference',exact:true})).toBeEnabled();await page.getByRole('button',{name:'Reference',exact:true}).click();await expect(page.getByRole('button',{name:'Load licensed sample',exact:true})).toBeEnabled();
 });
+
+test('double-clicking a contact does not duplicate it; adding at clip end selects a valid contact',async({page})=>{
+ await page.goto('/');await page.getByRole('button',{name:'Confirm setup',exact:true}).click();await page.getByRole('button',{name:'Confirm rig & floor',exact:true}).click();
+ const bands=page.locator('.contact-block'),count=await bands.count();
+ await bands.first().dblclick();await expect(bands).toHaveCount(count);
+ await page.getByRole('button',{name:'Go to end'}).click();await page.getByRole('button',{name:'Add contact',exact:true}).click();
+ await expect(bands).toHaveCount(count+1);
+ const start=Number(await page.getByLabel('Contact start seconds',{exact:true}).inputValue()),end=Number(await page.getByLabel('Contact end seconds',{exact:true}).inputValue());
+ expect(start).toBeGreaterThanOrEqual(0);expect(end).toBeGreaterThan(start);
+});
