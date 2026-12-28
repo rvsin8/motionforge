@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import * as THREE from 'three';
+import {zipSync,strToU8} from 'fflate';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { DEFAULT_THRESHOLDS, defaultSettings, type Analysis, type MotionSamples, type Settings } from '../src/contracts';
 import { createDemoAsset } from '../src/rig/demo';
@@ -110,6 +111,31 @@ describe('MF03 contact review and MF04/MF05 correction',()=>{
   });
 });
 describe('MF06 portable export and MF08 source reversibility',()=>{
+  it('blocks stale before or after evidence before building a corrected GLB',async()=>{
+    const {asset,settings,clip}=fixture(),samples=sampleMotion(asset,clip,settings);
+    const before=analysis(samples,settings),correction=correctMotion(asset,clip,settings,samples);
+    const after=analysis(sampleMotion(asset,correction.clip,settings),settings);
+    await expect(verifiedExport(asset,settings,correction,{...before,revision:2},after,1)).rejects.toThrow(/different project revision/);
+    await expect(verifiedExport(asset,settings,correction,before,{...after,revision:2},1)).rejects.toThrow(/different project revision/);
+  });
+  it('refuses a preview that exceeds the documented segment-length limit',async()=>{
+    const {asset,settings,clip}=fixture(),samples=sampleMotion(asset,clip,settings);
+    const before=analysis(samples,settings),correction=correctMotion(asset,clip,settings,samples);
+    const after=analysis(sampleMotion(asset,correction.clip,settings),settings);
+    after.samples.boneLengthMaxRelativeError=.002;
+    await expect(verifiedExport(asset,settings,correction,before,after,1)).rejects.toThrow(/segment length/);
+  });
+  it('blocks an extra non-leg track and duplicate tracks even when old track values are intact',async()=>{
+    const {asset,settings,clip}=fixture(),samples=sampleMotion(asset,clip,settings);
+    const before=analysis(samples,settings),correction=correctMotion(asset,clip,settings,samples);
+    const after=analysis(sampleMotion(asset,correction.clip,settings),settings);
+    const extra=correction.clip.clone();
+    const hips=asset.nodes.get(settings.mapping.hips!)!;
+    extra.tracks.push(new THREE.VectorKeyframeTrack(hips.name+'.scale',[0,1],[1,1,1,2,2,2]));
+    await expect(verifiedExport(asset,settings,{...correction,clip:extra},before,after,1)).rejects.toThrow(/unrelated animation channel/);
+    const duplicate=correction.clip.clone();duplicate.tracks.push(duplicate.tracks[0].clone());
+    await expect(verifiedExport(asset,settings,{...correction,clip:duplicate},before,after,1)).rejects.toThrow(/Duplicate animation channels/);
+  });
   it('validates, reloads, retains all clips, remaps stable IDs, and reproduces corrected metrics',async()=>{
     const generated=createDemoAsset(),bytes=await sceneToGLB(generated),validation=await validateGLB(bytes);expect(validation.issues.numErrors).toBe(0);
     const asset=await loadGLB(bytes,'FORGE-01.glb'),settings=fixture().settings;settings.mapping=suggestMapping(asset);
@@ -130,6 +156,14 @@ describe('MF06 portable export and MF08 source reversibility',()=>{
     const {asset,settings}=fixture(),bytes=await sceneToGLB(asset);asset.bytes=bytes;
     const project={schemaVersion:'motionforge/0.1.0' as const,name:'Test',assetName:asset.name,assetHash:asset.hash,currentRevision:1,settings,revisions:[{id:1,parent:null,createdAt:'2026-11-08T00:00:00Z',label:'Import',settings}]};
     const bundle=makeBundle(asset,project,null,null,null),restored=readBundle(bundle);expect(restored.project.settings).toEqual(settings);expect(new Uint8Array(restored.source)).toEqual(new Uint8Array(bytes));
+  });
+  it('refuses duplicate backup filenames rather than silently choosing one',()=>{
+    // Use two equal-length filenames, then rename the second in both ZIP headers.
+    const data=zipSync({'source.glb':new Uint8Array([1]),'second.glb':new Uint8Array([2]),'project.json':strToU8('{}')},{level:0});
+    const from=strToU8('second.glb'),to=strToU8('source.glb');let replaced=0;
+    for(let i=0;i<=data.length-from.length;i++)if(from.every((v,j)=>data[i+j]===v)){data.set(to,i);replaced++;i+=from.length-1;}
+    expect(replaced).toBe(2);
+    expect(()=>readBundle(data)).toThrow(/duplicate backup files/);
   });
   it('rejects unsupported GLB containers before loading resources',()=>{expect(()=>inspectGLB(new ArrayBuffer(16))).toThrow(/short/);});
 });

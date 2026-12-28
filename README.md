@@ -21,12 +21,24 @@ npm run test:e2e
 npm run build
 ```
 
+## Studio workbench
+
+The editor keeps the original and repair preview on a matched slate stage, with copper and blue sole markers matching the actual left/right trajectories. The contact ruler, approved contact lanes and numeric inspector use the same clip time. The workflow indicator reads live calibration, analysis, approvals and preview state; "previewed" does not mean every requested correction was possible. Use the inspector to see the exact refusals and the Export dialog for verification.
+
+The original contact-study illustration remains available under **About the foot-contact study**; it is explanatory artwork, not a gameplay screenshot or measured output.
+
 ## A repair can help without fixing the whole contact
 
 The [contact review build](https://github.com/rvsin8/motionforge/tree/e087472150d02a3682d5c0cb0059772db64c9386) lets you select an approved contact and jump straight to its comparison. On the built-in synthetic left-foot contact, slide inside the contact fell from 4.00 to below 0.01 cm/s. Positional drift across the full one-second window fell from 11.74 to 4.55 mm RMS, but the full-window slide rate stayed essentially the same once the transition ramps were counted. The unreachable stress case is refused and left unchanged.
 
 These are measurements from the synthetic fixture, not motion capture or a browser performance result. The comparison is in the review branch, not the default build.
 
+## Export and backup safeguards
+
+The export verifier refuses stale analysis revisions, missing or duplicate contact rows, non-finite metrics, and changes above the declared numerical tolerance. Rotation-only correction must stay within the existing 0.1% segment-length limit in the source, preview and reloaded export. The corrected clip is checked for added, removed, duplicated or altered unrelated channels before serialization. Project import also refuses ZIPs with duplicate recognized filenames instead of accepting whichever entry comes last.
+
+Run `npm test` and `npm run typecheck` to replay the checks. The procedural GLB test serializes, validates and reloads the actual corrected clip; the shipped derived contact-study asset tests geometry and numerical behavior without GPU texture rendering. These checks establish bounded fixture behavior, not arbitrary production rigs, physical contact or real-device graphics.
+ 
 ## Scope
 
 - Target: humanoid rigs that fit the supported joint map and a calibrated flat floor.
