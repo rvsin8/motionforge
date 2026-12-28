@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {manualRange,minimumRangeSize,splitPoint} from '../src/motion/manual-contact';
+import {manualRange,minimumRangeSize,splitPoint,adjacentContact,orderedContacts} from '../src/motion/manual-contact';
 describe('manual contact range',()=>{
  it('always fits clip, including tiny and boundary clips',()=>{
    for(const duration of [.001,.01,.02,.1,.25,.3,1,4,100,1000])
@@ -25,5 +25,17 @@ describe('short imported intervals',()=>{
    expect(splitPoint(1,1.04,0)).toBeCloseTo(1.02);
    expect(splitPoint(1,1.2,1.05)).toBe(1.05);
    expect(splitPoint(1,1.2,0)).toBeCloseTo(1.1);
+ });
+});
+
+describe('chronological contact navigation',()=>{
+ const input=[{id:'d',start:2,end:3,foot:'right'},{id:'b',start:0,end:1,foot:'right'},{id:'a',start:0,end:1,foot:'left'},{id:'c',start:1,end:2,foot:'left'}];
+ it('sorts by time then foot/id without mutating',()=>{expect(orderedContacts(input).map(x=>x.id)).toEqual(['a','b','c','d']);expect(input[0].id).toBe('d');});
+ it('moves from selection or playhead with no wraparound',()=>{
+  expect(adjacentContact(input,null,.5,1)?.id).toBe('c');
+  expect(adjacentContact(input,'b',0,1)?.id).toBe('c');
+  expect(adjacentContact(input,'c',0,-1)?.id).toBe('b');
+  expect(adjacentContact(input,'a',0,-1)).toBeUndefined();
+  expect(adjacentContact(input,'d',0,1)).toBeUndefined();
  });
 });

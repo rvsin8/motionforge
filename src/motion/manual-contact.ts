@@ -16,3 +16,13 @@ export function splitPoint(start:number,end:number,time:number):number|null {
   const middle=start+half;
   return time>=start+.02 && time<=end-.02 ? time : middle;
 }
+
+/** Chronological ordering is stable even for equal bounds and different feet. */
+export function orderedContacts<T extends {start:number;end:number;foot:string;id:string}>(intervals:T[]):T[] {
+  return [...intervals].sort((a,b)=>a.start-b.start||a.end-b.end||a.foot.localeCompare(b.foot)||a.id.localeCompare(b.id));
+}
+export function adjacentContact<T extends {start:number;end:number;foot:string;id:string}>(intervals:T[],selected:string|null,time:number,direction:-1|1):T|undefined {
+  const sorted=orderedContacts(intervals),index=sorted.findIndex(iv=>iv.id===selected);
+  if(index>=0)return sorted[index+direction];
+  return direction===1?sorted.find(iv=>iv.start>=time):[...sorted].reverse().find(iv=>iv.start<=time);
+}
