@@ -48,3 +48,18 @@ Run `npm test` and `npm run typecheck` to replay the checks. The procedural GLB 
 
 See [ATTRIBUTIONS.md](ATTRIBUTIONS.md) for bundled reference, character and typeface credits, and [SOURCE.md](SOURCE.md) for source provenance and the checks run on this snapshot.
 
+
+### December 29 export integrity check
+
+An unrelated animation can legitimately share the corrected clip's display
+name. The export verifier now checks every ordered clip and every serialized
+channel (identity, interpolation, duration, key times and values) before
+measuring the selected clip by its index. The new same-name regression failed
+on the former implementation and passes on this one.
+
+The CPU round-trip suite also exercises the bundled Cesium Man skinned mesh
+and original walk, stripping textures only in the test's in-memory materials.
+The Khronos validator reports zero errors and the corrected metrics stay within
+the declared numeric tolerance. This does not validate textures, device rendering,
+or physical contact ground truth. `npm test` (119 tests) and `npm run build`
+passed on the December 29 candidate; graphical browser checks remain open.

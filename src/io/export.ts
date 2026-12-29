@@ -54,6 +54,27 @@ function requireUnchangedChannels(asset:LoadedAsset,settings:Settings,original:L
   }
   for(const name of next.keys())if(!old.has(name)&&!permitted.has(name))refuse();
 }
+/** glTF animation names need not be unique. Verify ordered clips and the
+ * serialized keyframes, not just membership of their display names. Float32
+ * serialization can introduce tiny numeric differences, but channel identity,
+ * interpolation, sample count and duration must survive the round trip. */
+export function requireReloadedClips(expected:LoadedAsset['clips'],actual:LoadedAsset['clips']){
+  const refuse=()=>{throw new Error('Export reload changed clip order, duration or animation channels.');};
+  const close=(a:number,b:number)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=1e-6*Math.max(1,Math.abs(a));
+  if(expected.length!==actual.length)refuse();
+  for(let i=0;i<expected.length;i++){
+    const a=expected[i],b=actual[i];
+    if(a.name!==b.name||!close(a.duration,b.duration)||a.tracks.length!==b.tracks.length)refuse();
+    const tracks=new Map(b.tracks.map(t=>[t.name,t]));
+    if(tracks.size!==b.tracks.length||new Set(a.tracks.map(t=>t.name)).size!==a.tracks.length)refuse();
+    for(const x of a.tracks){
+      const y=tracks.get(x.name);
+      if(!y||x.ValueTypeName!==y.ValueTypeName||x.getInterpolation()!==y.getInterpolation()||
+        x.times.length!==y.times.length||x.values.length!==y.values.length||
+        !x.times.every((v,j)=>close(v,y.times[j]))||!x.values.every((v,j)=>close(v,y.values[j])))refuse();
+    }
+  }
+}
 export async function verifiedExport(asset:LoadedAsset,settings:Settings,correction:Correction,before:Analysis,after:Analysis,revision:number) {
   if(!Number.isSafeInteger(revision)||revision<1||before.revision!==revision||after.revision!==revision)throw new Error('The preview is from a different project revision. Run the repair again before exporting.');
   requireFixedBoneLengths(before.samples.boneLengthMaxRelativeError,after.samples.boneLengthMaxRelativeError);
@@ -65,9 +86,8 @@ export async function verifiedExport(asset:LoadedAsset,settings:Settings,correct
   const bytes=await sceneToGLB(asset,clips),validation=await validateGLB(bytes);
   if(validation.issues.numErrors>0)throw new Error(`Export blocked: the Khronos validator reported ${validation.issues.numErrors} error(s). ${validation.issues.messages.filter(m=>m.severity===0).slice(0,2).map(m=>m.message).join(' ')}`);
   const reloaded=await loadGLB(bytes,'Corrected export verification'),mapped=exportMapping(settings.mapping,reloaded),reloadSettings={...settings,mapping:mapped};
-  const clip=reloaded.clips.find(c=>c.name===correction.clip.name);
-  if(!clip)throw new Error('Export reload did not retain the corrected clip.');
-  if(reloaded.clips.length!==asset.clips.length||asset.clips.some((c,i)=>i!==settings.clipIndex&&!reloaded.clips.some(r=>r.name===c.name)))throw new Error('Export reload did not retain the other animation clips.');
+  requireReloadedClips(clips,reloaded.clips);
+  const clip=reloaded.clips[settings.clipIndex];
   const samples=sampleMotion(reloaded,clip,reloadSettings);
   requireFixedBoneLengths(samples.boneLengthMaxRelativeError);
   const reloadFull=summarize(samples,settings.intervals,settings.calibration.floorM,0,before.samples);

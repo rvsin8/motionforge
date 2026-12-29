@@ -9,7 +9,7 @@ import { sampleMotion, Evaluator } from '../src/motion/sampler';
 import { correctMotion, blendWeight } from '../src/motion/correction';
 import { diagnose, proposeContacts, summarize, validateIntervals } from '../src/motion/metrics';
 import { solveTwoBone } from '../src/motion/ik';
-import { retainCopyright, exportMapping, makeBundle, readBundle, sceneToGLB, validateGLB, verifiedExport } from '../src/io/export';
+import { retainCopyright, exportMapping, makeBundle, readBundle, sceneToGLB, validateGLB, verifiedExport, requireReloadedClips } from '../src/io/export';
 
 // GLTFExporter uses browser FileReader only to assemble the GLB container.
 class TestFileReader {
@@ -152,6 +152,29 @@ describe('MF06 portable export and MF08 source reversibility',()=>{
     await mkdir('evidence',{recursive:true});await mkdir('public/examples',{recursive:true});
     await writeFile('tests/fixtures/forge-01.glb',new Uint8Array(bytes));await writeFile('evidence/forge-01-corrected.glb',new Uint8Array(result.bytes));await writeFile('evidence/synthetic-report.json',JSON.stringify(result.report,null,2));
   },20000);
+  it('reloads the selected clip by index even when another clip has the corrected name',async()=>{
+    const generated=createDemoAsset(),bytes=await sceneToGLB(generated);
+    const asset=await loadGLB(bytes,'collision.glb'),settings=fixture().settings;
+    settings.mapping=suggestMapping(asset);
+    const clip=asset.clips[1],s=sampleMotion(asset,clip,settings),before=analysis(s,settings),correction=correctMotion(asset,clip,settings,s),a=sampleMotion(asset,correction.clip,settings),after=analysis(a,settings);
+    after.metrics=summarize(a,settings.intervals,0,0,s);after.interior=summarize(a,settings.intervals,0,.05,s);
+    // glTF animation names are not identifiers: an unrelated clip can have the same name.
+    asset.clips[0].name=correction.clip.name;
+    const result=await verifiedExport(asset,settings,correction,before,after,1);
+    expect(result.reloaded.clips[0].name).toBe(result.reloaded.clips[1].name);
+    expect(result.report.export.maxMetricDelta).toBeLessThan(1e-4);
+    const restored={...settings,mapping:exportMapping(settings.mapping,result.reloaded)};
+    const unrelated=sampleMotion(asset,asset.clips[0],settings);
+    const actual=sampleMotion(result.reloaded,result.reloaded.clips[0],restored);
+    expect(Array.from(actual.soles.left)).toEqual(Array.from(unrelated.soles.left));
+  },20000);
+  it('blocks altered retained channels despite unchanged names, lengths and clip count',()=>{
+    const {asset}=fixture();
+    const expected=asset.clips,actual=expected.map(c=>c.clone());
+    expect(()=>requireReloadedClips(expected,actual)).not.toThrow();
+    actual[0].tracks[0].values[0]+=.05;
+    expect(()=>requireReloadedClips(expected,actual)).toThrow(/animation channels/);
+  });
   it('backs up and restores immutable source, calibration, contact edits, and revision ancestry',async()=>{
     const {asset,settings}=fixture(),bytes=await sceneToGLB(asset);asset.bytes=bytes;
     const project={schemaVersion:'motionforge/0.1.0' as const,name:'Test',assetName:asset.name,assetHash:asset.hash,currentRevision:1,settings,revisions:[{id:1,parent:null,createdAt:'2026-11-08T00:00:00Z',label:'Import',settings}]};
