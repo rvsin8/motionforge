@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import {zipSync,strToU8} from 'fflate';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { writeOptionalEvidence } from './optional-evidence';
 import { DEFAULT_THRESHOLDS, defaultSettings, type Analysis, type MotionSamples, type Settings } from '../src/contracts';
 import { createDemoAsset } from '../src/rig/demo';
 import { cloneAsset, inspectGLB, loadGLB, suggestMapping, validateRig } from '../src/rig/asset';
@@ -149,8 +149,11 @@ describe('MF06 portable export and MF08 source reversibility',()=>{
       for(const foot of ['left','right'] as const)for(let i=0;i<unchanged.soles[foot].length;i++)expect(Math.abs(unchanged.soles[foot][i]-roundTrip.soles[foot][i])).toBeLessThan(1e-4);
     }
     expect(new Uint8Array(asset.bytes)).toEqual(new Uint8Array(bytes));
-    await mkdir('evidence',{recursive:true});await mkdir('public/examples',{recursive:true});
-    await writeFile('tests/fixtures/forge-01.glb',new Uint8Array(bytes));await writeFile('evidence/forge-01-corrected.glb',new Uint8Array(result.bytes));await writeFile('evidence/synthetic-report.json',JSON.stringify(result.report,null,2));
+    await writeOptionalEvidence('roundtrip',{
+      'forge-01-original.glb':new Uint8Array(bytes),
+      'forge-01-corrected.glb':new Uint8Array(result.bytes),
+      'synthetic-report.json':JSON.stringify(result.report,null,2),
+    });
   },20000);
   it('reloads the selected clip by index even when another clip has the corrected name',async()=>{
     const generated=createDemoAsset(),bytes=await sceneToGLB(generated);

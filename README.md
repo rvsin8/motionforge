@@ -40,7 +40,7 @@ These are measurements from the synthetic fixture, not motion capture or a brows
 
 The export verifier refuses stale analysis revisions, missing or duplicate contact rows, non-finite metrics, and changes above the declared numerical tolerance. Rotation-only correction must stay within the existing 0.1% segment-length limit in the source, preview and reloaded export. The corrected clip is checked for added, removed, duplicated or altered unrelated channels before serialization. Project import also refuses ZIPs with duplicate recognized filenames instead of accepting whichever entry comes last.
 
-Run `npm test` and `npm run typecheck` to replay the checks. The procedural GLB test serializes, validates and reloads the actual corrected clip; the shipped derived contact-study asset tests geometry and numerical behavior without GPU texture rendering. These checks establish bounded fixture behavior, not arbitrary production rigs, physical contact or real-device graphics.
+Run `npm test` and `npm run typecheck` to replay the checks. The default tests do not modify tracked fixtures or write evidence into the source tree. To retain a new generated original/corrected GLB and numerical reports for review, run `MF_EVIDENCE_DIR=/path/to/new-evidence npm test`; roundtrip and benchmark subdirectories refuse to overwrite previous runs. The build preserves the canonical compressed starter whenever its decoded source bytes are unchanged. The procedural GLB test serializes, validates and reloads the actual corrected clip; the shipped derived contact-study asset tests geometry and numerical behavior without GPU texture rendering. These checks establish bounded fixture behavior, not arbitrary production rigs, physical contact or real-device graphics.
  
 ## Scope
 
@@ -64,5 +64,5 @@ The CPU round-trip suite also exercises the bundled Cesium Man skinned mesh
 and original walk, stripping textures only in the test's in-memory materials.
 The Khronos validator reports zero errors and the corrected metrics stay within
 the declared numeric tolerance. This does not validate textures, device rendering,
-or physical contact ground truth. `npm test` (119 tests) and `npm run build`
-passed on the December 29 candidate; graphical browser checks remain open.
+or physical contact ground truth. `npm test` (120 Vitest checks plus one starter compression test) and `npm run build`
+passed on the December 30 maintenance candidate, alongside four local software-rendered Chromium checks of export hashes, diagnostic privacy, live-view continuity and offscreen editing. Physical GPU/device performance and real-motion validation remain open.
