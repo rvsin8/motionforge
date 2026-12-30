@@ -1,8 +1,10 @@
 # Motionforge
 
-I built Motionforge after noticing a foot-slide bug in my own open-world story game, which I was building for single-player and multiplayer. A foot would look planted, but the character kept drifting over it. I wanted to inspect that failure frame by frame before attempting a fix.
+Motionforge is a browser workbench for inspecting and repairing humanoid foot contact in GLB animations. It began with a sliding-foot bug in my open-world game: a foot appeared planted while the character drifted over it. Start with a synthetic slide, calibrate the floor and joint mapping, then approve or reject contact intervals. Preview the correction on the same timeline as the original. Export is a separate step: the workbench validates the output and checks its measurements after reloading it.
 
-Motionforge is a browser workbench for inspecting and repairing humanoid foot contact in an embedded GLB. Start with a synthetic slide, calibrate the floor and joint mapping, then approve or reject contact intervals. Preview the correction on the same timeline as the original. Export is a separate step: the workbench validates the output and checks its measurements after reloading it.
+![Original foot-contact study illustration; explanatory artwork, not a screenshot or measurement](public/artwork/Motionforge_Contact_1600x1000.png)
+
+*Contact-study illustration; not a screenshot or measured result.*
 
 ## Quick start
 
@@ -17,8 +19,9 @@ Start with the built-in contact study. The 4 cm and 10 cm translated-hip cases a
 
 ```sh
 npm test
-npm run test:e2e
+npm run test:e2e   # focused MF06 fixture, not a browser test
 npm run build
+npm run test:browser   # Playwright; browsers must be installed
 ```
 
 ## Studio workbench
