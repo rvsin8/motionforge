@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node scripts/prepare-starter.mjs && node scripts/build-pose-worker.mjs && vite --host 0.0.0.0",
     "build": "tsc -b && node scripts/prepare-starter.mjs && node scripts/build-pose-worker.mjs && node --max-old-space-size=256 scripts/build-client.mjs",
-    "test": "vitest run",
+    "test": "node --test scripts/starter-gzip.test.mjs && vitest run",
     "test:e2e": "vitest run tests/motion.test.ts -t MF06",
     "test:browser": "playwright test",
     "test:vision": "MF_VISION_TEST=1 playwright test --grep reference",

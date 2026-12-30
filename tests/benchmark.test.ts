@@ -1,6 +1,6 @@
 import {it,expect} from 'vitest';
 import {cpus,platform,arch,totalmem} from 'node:os';
-import {mkdir,writeFile} from 'node:fs/promises';
+import {writeOptionalEvidence} from './optional-evidence';
 import {createDemoAsset} from '../src/rig/demo';
 import {suggestMapping} from '../src/rig/asset';
 import {defaultSettings} from '../src/contracts';
@@ -21,5 +21,5 @@ it('records a six-case synthetic distribution and actual numerical timings',asyn
   const asset=createDemoAsset(),s=defaultSettings();s.mapping=suggestMapping(asset);
   const timings=[];for(let i=0;i<20;i++){const start=performance.now();sampleMotion(asset,asset.clips[1],s);timings.push(performance.now()-start);}
   const sorted=[...timings].sort((a,b)=>a-b);
-  await mkdir('evidence',{recursive:true});await writeFile('evidence/numerical-benchmark.json',JSON.stringify({recordedAt:new Date().toISOString(),runtime:process.version,environment:{platform:platform(),arch:arch(),cpu:cpus()[0]?.model,logicalCpus:cpus().length,hostMemoryBytes:totalmem()},fixture:'Original procedural 19-bone humanoid, 1-second slide, 61 samples',cases,analysis:{iterations:20,p50Ms:sorted[9],p95Ms:sorted[18],maxMs:sorted[19],timingsMs:timings},endOfRunMemoryBytes:process.memoryUsage(),browserGraphics:'Not measured by this Node benchmark',interpretation:'Scale robustness on the same synthetic rig is not an independent production-asset study. End-of-run process memory is not peak browser memory.'},null,2));
+  await writeOptionalEvidence('benchmark',{'numerical-benchmark.json':JSON.stringify({recordedAt:new Date().toISOString(),runtime:process.version,environment:{platform:platform(),arch:arch(),cpu:cpus()[0]?.model,logicalCpus:cpus().length,hostMemoryBytes:totalmem()},fixture:'Original procedural 19-bone humanoid, 1-second slide, 61 samples',cases,analysis:{iterations:20,p50Ms:sorted[9],p95Ms:sorted[18],maxMs:sorted[19],timingsMs:timings},endOfRunMemoryBytes:process.memoryUsage(),browserGraphics:'Not measured by this Node benchmark',interpretation:'Scale robustness on the same synthetic rig is not an independent production-asset study. End-of-run process memory is not peak browser memory.'},null,2)});
 });
