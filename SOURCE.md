@@ -14,3 +14,7 @@ Asset checks in this review:
 No live deployment or browser certification is implied by this source snapshot.
 
 Fresh verification on the staged snapshot: Node 24, locked npm dependencies, 85 tests passed across 11 files, including synthetic GLB output validation and fresh reload. The production build completed; all six regenerated application JS/CSS bundles matched the owner kit byte-for-byte. The optional reference-pose runtime and browser workflows were not rerun for this release.
+
+### December 30 source cleanup
+
+Removed `src/components/ContactOpening.tsx`, which had no imports or runtime route. The original archive SHA-256 manifest remains historical; it still identifies the source as it was staged. The exact pre/post candidate produced byte-identical index.html and all six application JS/CSS bundles. All 119 CPU tests, compiler lint and production build passed. No rendering or deployment is implied.
